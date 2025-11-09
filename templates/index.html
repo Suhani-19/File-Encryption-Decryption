@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure File Encryption</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="container mt-5">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-container">
+            <h1>Secure File Encryption and Decryption</h1>
+
+            <h2>Upload a file to encrypt:</h2>
+            <form action="/upload" method="POST" enctype="multipart/form-data" autocomplete="off">
+              <br>
+              <h6>(Upload .txt, .jpg, .png, .pdf, audio)</h6>
+              <input type="file" name="file" required />
+              <input type="text" name="fake-password" style="display: none;" autocomplete="off" />
+              <label for="password">Enter a password:</label>
+              <input type="password" name="password" required autocomplete="new-password" /><br /><br />
+              <button type="submit">Encrypt File</button>
+            </form>
+
+            <h2>Upload an encrypted file to decrypt:</h2>
+            <form action="/decrypt" method="POST" enctype="multipart/form-data" autocomplete="off">
+              <input type="text" name="fake-password" style="display: none;" autocomplete="off" />
+              <label for="password">Enter your password:</label>
+              <input type="password" name="password" required autocomplete="new-password" /><br /><br />
+              <input type="file" name="file" required />
+              <button type="submit">Decrypt File</button>
+            </form>
+            <form action="/send_email" method="post">
+              <input type="email" name="email" placeholder="Recipient Email" required>
+              
+              <select name="file_type">
+                  <option value="encrypted">Encrypted File</option>
+                  <option value="decrypted">Decrypted File</option>
+              </select>
+
+              
+              <select name="filename">
+                {% for file in encrypted_files + decrypted_files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                {% endfor %}
+            </select>
+          
+          
+              <button type="submit">Send via Email</button>
+          </form>
+          
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.onload = function () {
+        document.querySelectorAll('input[type="password"]').forEach(input => {
+          input.value = '';  // Clear password field on page load
+          input.setAttribute('autocomplete', 'new-password'); // Prevent autofill
+        });
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
+
